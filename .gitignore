@@ -1,0 +1,40 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+
+# Build artifacts
+build/
+dist/
+*.exe
+*.egg-info/
+
+# Frontend dependencies
+node_modules/
+
+# IDE settings
+.idea/
+.vscode/
+.vs/
+
+# Temporary files and logs
+*.log
+*.tmp
+*.bak
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Testing cache
+.pytest_cache/
+.coverage
+
+# Operating system files
+Thumbs.db
+.DS_Store
