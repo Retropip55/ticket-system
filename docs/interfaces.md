@@ -1,0 +1,65 @@
+# Интерфейсы модулей системы «Учёт заявок»
+
+## Core — общее ядро
+- User(id, username, password_hash, role)
+- Ticket(id, title, description, author_id, priority, status)
+- Status: NEW, IN_PROGRESS, WAITING, COMPLETED, REJECTED.
+
+## DataAccess — доступ к данным
+- add_user(user) -> User
+- get_user(username: str) -> User | None
+- add_ticket(ticket) -> Ticket
+- get_ticket(ticket_id: int) -> Ticket | None
+- list_tickets() -> list[Ticket]
+- update_ticket(ticket) -> Ticket
+
+## Auth — авторизация
+- register(username: str, password: str) -> User
+- login(username: str, password: str) -> User
+- logout() -> None
+- get_current_user() -> User | None
+- check_permission(user, role: str) -> bool
+
+## Requests — управление заявками
+- create_request(title, description, author_id, priority) -> Ticket
+- get_request(ticket_id: int) -> Ticket
+- change_status(ticket_id: int, status: Status) -> Ticket
+- assign_executor(ticket_id: int, executor_id: int) -> Ticket
+- add_comment(ticket_id: int, text: str) -> Ticket
+
+## Reports — отчётность
+- get_status_summary() -> dict
+- get_period_report(start_date, end_date) -> dict
+
+## Notifications — уведомления
+- send_status_notice(ticket) -> None
+- send_assignment_notice(ticket) -> None
+
+## UI — пользовательский интерфейс
+- GET / — главная страница
+- GET, POST /login — авторизация
+- GET, POST /register — регистрация
+- GET /tickets — список заявок
+- GET, POST /tickets/create — создание заявки
+- POST /tickets/status — изменение статуса
+- GET /reports — отчётность
+- POST /logout — выход из системы
+
+## Форматы данных и ошибки
+
+Обмен данными между серверными модулями осуществляется через объекты User, Ticket, перечисление Status, списки и словари Python.
+
+Обработка ошибок:
+- ValueError — некорректные входные данные.
+- LookupError — объект не найден.
+- PermissionError — недостаточно прав доступа.
+
+HTTP-коды:
+- 200 — успешная операция.
+- 201 — объект создан.
+- 400 — некорректные данные.
+- 401 — требуется авторизация.
+- 403 — доступ запрещён.
+- 404 — объект не найден.
+
+Изменения интерфейсов согласовываются между участниками команды до интеграции модулей.
