@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Учёт заявок{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+{% if current_user %}
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">TS</div>
+            <div>
+                <strong>Учёт заявок</strong>
+                <small>TICKET SYSTEM</small>
+            </div>
+        </div>
+
+        <div class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+
+        <nav class="navigation">
+            <a href="{{ url_for('index') }}">Обзор</a>
+
+            <a href="{{ url_for('ticket_list') }}">Все заявки</a>
+
+            <a href="{{ url_for('create_ticket') }}">
+                Создать заявку
+            </a>
+
+            <a href="{{ url_for('notification_list') }}">
+                Уведомления
+                {% if unread_count %}
+                    <span class="counter">{{ unread_count }}</span>
+                {% endif %}
+            </a>
+
+            {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('report_page') }}">Отчётность</a>
+                <a href="{{ url_for('user_list') }}">Пользователи</a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-profile">
+            <div class="avatar">
+                {{ current_user.username[0]|upper }}
+            </div>
+
+            <div>
+                <strong>{{ current_user.username }}</strong>
+                <small>{{ role_names[current_user.role] }}</small>
+            </div>
+        </div>
+    </aside>
+
+    <main class="workspace">
+        <header class="topbar">
+            <span>Информационная система</span>
+
+            <div class="topbar-actions">
+                <button type="button" id="themeToggle"
+                        class="button secondary">
+                    Тема
+                </button>
+
+                <form action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token }}">
+
+                    <button class="button secondary">
+                        Выйти
+                    </button>
+                </form>
+            </div>
+        </header>
+
+{% else %}
+<main class="guest-layout">
+{% endif %}
+
+    <div class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+</main>
+
+{% if current_user %}
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>

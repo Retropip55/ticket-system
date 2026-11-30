@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Создание заявки — Учёт заявок{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <div class="breadcrumb">
+            Главная / Заявки / Создание
+        </div>
+
+        <h1>Новая заявка</h1>
+
+        <p class="muted">
+            Заполните информацию для обработки обращения.
+        </p>
+    </div>
+
+    <a class="button secondary"
+       href="{{ url_for('ticket_list') }}">
+        Назад к заявкам
+    </a>
+
+</div>
+
+<div class="editor-grid">
+
+    <section class="panel">
+
+        <h2>Информация о заявке</h2>
+
+        <form method="post">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="form-group">
+                <label for="title">Название заявки</label>
+
+                <input id="title" name="title"
+                       placeholder="Например: Не работает принтер"
+                       maxlength="150" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Описание проблемы</label>
+
+                <textarea id="description"
+                          name="description"
+                          rows="8"
+                          maxlength="5000"
+                          placeholder="Подробно опишите возникшую проблему..."
+                          required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Приоритет</label>
+
+                <select id="priority" name="priority">
+                    <option value="low">Низкий</option>
+                    <option value="normal" selected>Обычный</option>
+                    <option value="high">Высокий</option>
+                    <option value="critical">Критический</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+
+                <button class="button">
+                    Создать заявку
+                </button>
+
+                <a class="button secondary"
+                   href="{{ url_for('ticket_list') }}">
+                    Отмена
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <aside class="panel">
+
+        <h2>Рекомендации</h2>
+
+        <p class="muted">
+            Укажите понятное название и подробно опишите проблему.
+        </p>
+
+        <div class="info-item">
+            <strong>Низкий приоритет</strong>
+            <p>Незначительные замечания и пожелания.</p>
+        </div>
+
+        <div class="info-item">
+            <strong>Обычный приоритет</strong>
+            <p>Стандартные рабочие обращения.</p>
+        </div>
+
+        <div class="info-item">
+            <strong>Высокий приоритет</strong>
+            <p>Проблемы, затрудняющие работу.</p>
+        </div>
+
+        <div class="info-item">
+            <strong>Критический приоритет</strong>
+            <p>Проблемы, полностью блокирующие работу.</p>
+        </div>
+
+    </aside>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Все заявки — Учёт заявок{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">Главная / Заявки</div>
+        <h1>Все заявки</h1>
+        <p class="muted">
+            Управление и отслеживание заявок
+        </p>
+    </div>
+
+    <a class="button" href="{{ url_for('create_ticket') }}">
+        + Новая заявка
+    </a>
+</div>
+
+<section class="panel">
+
+    <form method="get" class="filters">
+
+        <div class="filter-search">
+            <label>Поиск</label>
+            <input name="search"
+                   value="{{ search }}"
+                   placeholder="Название или описание заявки">
+        </div>
+
+        <div>
+            <label>Статус</label>
+            <select name="status">
+                <option value="">Все статусы</option>
+
+                {% for key, name in status_names.items() %}
+                <option value="{{ key }}"
+                    {% if selected_status == key %}selected{% endif %}>
+                    {{ name }}
+                </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label>Приоритет</label>
+            <select name="priority">
+                <option value="">Все приоритеты</option>
+
+                {% for key, name in priority_names.items() %}
+                <option value="{{ key }}"
+                    {% if selected_priority == key %}selected{% endif %}>
+                    {{ name }}
+                </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <button class="button">Найти</button>
+
+        <a class="button secondary"
+           href="{{ url_for('ticket_list') }}">
+            Сбросить
+        </a>
+
+    </form>
+
+</section>
+
+<section class="panel">
+
+    <div class="section-header">
+        <h2>Список заявок</h2>
+        <span class="muted">Найдено: {{ tickets|length }}</span>
+    </div>
+
+    {% if tickets %}
+
+    <div class="table-wrapper">
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Номер</th>
+                    <th>Название</th>
+                    <th>Приоритет</th>
+                    <th>Статус</th>
+                    <th>Дата создания</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for ticket in tickets %}
+
+                <tr>
+                    <td>#{{ ticket.id }}</td>
+
+                    <td><strong>{{ ticket.title }}</strong></td>
+
+                    <td>
+                        <span class="priority-badge {{ ticket.priority }}">
+                            {{ priority_names[ticket.priority] }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge {{ ticket.status.value }}">
+                            {{ status_names[ticket.status.value] }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ ticket.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    </td>
+
+                    <td>
+                        <a class="button secondary"
+                           href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">
+                            Открыть
+                        </a>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <div class="empty-icon">▤</div>
+        <h3>Заявки не найдены</h3>
+        <p class="muted">
+            Создайте новую заявку или измените параметры поиска.
+        </p>
+
+        <a class="button" href="{{ url_for('create_ticket') }}">
+            Создать заявку
+        </a>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

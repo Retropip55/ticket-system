@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи — Учёт заявок{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <div class="breadcrumb">Главная / Пользователи</div>
+
+        <h1>Управление пользователями</h1>
+
+        <p class="muted">
+            Управление учётными записями и правами доступа
+        </p>
+    </div>
+
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">▤</div>
+        <div class="stat-label">Всего пользователей</div>
+        <div class="stat-value">{{ users|length }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">✓</div>
+        <div class="stat-label">Специалисты</div>
+        <div class="stat-value">
+            {{ users|selectattr('role', 'equalto', 'specialist')|list|length }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">★</div>
+        <div class="stat-label">Администраторы</div>
+        <div class="stat-value">
+            {{ users|selectattr('role', 'equalto', 'admin')|list|length }}
+        </div>
+    </div>
+
+</div>
+
+<section class="panel">
+
+    <h2>Зарегистрированные пользователи</h2>
+
+    <div class="table-wrapper">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Пользователь</th>
+                    <th>Текущая роль</th>
+                    <th>Управление ролью</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for user in users %}
+
+                <tr>
+
+                    <td>#{{ user.id }}</td>
+
+                    <td>
+
+                        <div class="user-cell">
+
+                            <div class="user-avatar">
+                                {{ user.username[0]|upper }}
+                            </div>
+
+                            <div>
+                                <strong>{{ user.username }}</strong>
+
+                                {% if user.id == current_user.id %}
+                                    <small class="muted">
+                                        (Вы)
+                                    </small>
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+                        <span class="role-badge {{ user.role }}">
+                            {{ role_names[user.role] }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        {% if user.id != current_user.id %}
+
+                        <form class="role-form"
+                              method="post"
+                              action="{{ url_for('change_role', user_id=user.id) }}">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token }}">
+
+                            <select name="role">
+
+                                {% for key, name in role_names.items() %}
+
+                                <option value="{{ key }}"
+                                    {% if user.role == key %}selected{% endif %}>
+                                    {{ name }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            <button class="button">
+                                Сохранить
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                        <span class="muted">
+                            Текущая учётная запись
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>Права доступа</h2>
+
+    <div class="info-item">
+        <strong>Пользователь</strong>
+        <p>
+            Создание собственных заявок, просмотр статусов,
+            комментарии и получение уведомлений.
+        </p>
+    </div>
+
+    <div class="info-item">
+        <strong>Специалист</strong>
+        <p>
+            Обработка назначенных заявок,
+            изменение статусов и добавление комментариев.
+        </p>
+    </div>
+
+    <div class="info-item">
+        <strong>Администратор</strong>
+        <p>
+            Доступ ко всем заявкам, назначение исполнителей,
+            управление ролями и просмотр отчётности.
+        </p>
+    </div>
+
+</section>
+
+{% endblock %}

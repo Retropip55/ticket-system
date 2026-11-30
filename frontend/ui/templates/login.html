@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Вход — Учёт заявок{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+
+    <section class="auth-intro">
+        <div class="brand">
+            <div class="brand-icon">TS</div>
+            <strong>Учёт заявок</strong>
+        </div>
+
+        <h1>Управляйте заявками проще.</h1>
+
+        <p>
+            Единое рабочее пространство для вашей команды.
+            Создавайте заявки, контролируйте выполнение
+            и получайте уведомления.
+        </p>
+
+        <p>✓ Управление заявками</p>
+        <p>✓ Контроль выполнения</p>
+        <p>✓ Аналитика и отчётность</p>
+    </section>
+
+    <section class="auth-form">
+        <h1>Вход в систему</h1>
+
+        <p class="muted">
+            Войдите в свой личный кабинет
+        </p>
+
+        <form method="post">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="form-group">
+                <label for="username">Имя пользователя</label>
+
+                <input id="username" name="username"
+                       placeholder="Введите логин"
+                       autocomplete="username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+
+                <input id="password" type="password"
+                       name="password"
+                       placeholder="Введите пароль"
+                       autocomplete="current-password" required>
+            </div>
+
+            <button class="button full">Войти</button>
+        </form>
+
+        <div class="auth-footer">
+            Нет аккаунта?
+            <a href="{{ url_for('register') }}">Регистрация</a>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
