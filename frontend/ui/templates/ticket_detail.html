@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Заявка №{{ ticket.id }} — Учёт заявок{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <div class="breadcrumb">
+            Главная / Заявки / #{{ ticket.id }}
+        </div>
+
+        <h1>{{ ticket.title }}</h1>
+
+        <p class="muted">
+            Заявка №{{ ticket.id }} ·
+            {{ ticket.created_at.strftime('%d.%m.%Y %H:%M') }}
+        </p>
+    </div>
+
+    <a class="button secondary"
+       href="{{ url_for('ticket_list') }}">
+        Назад к заявкам
+    </a>
+
+</div>
+
+<div class="editor-grid">
+
+    <div>
+
+        <section class="panel">
+
+            <h2>Описание заявки</h2>
+
+            <div class="ticket-description">
+                {{ ticket.description }}
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Комментарии</h2>
+
+            {% for comment in ticket.comments %}
+
+            <div class="comment-item">
+                {{ comment }}
+            </div>
+
+            {% else %}
+
+            <p class="muted">Комментариев пока нет.</p>
+
+            {% endfor %}
+
+            <form method="post"
+                  action="{{ url_for('add_comment', ticket_id=ticket.id) }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <div class="form-group">
+                    <label>Новый комментарий</label>
+
+                    <textarea name="comment"
+                              rows="4"
+                              placeholder="Напишите комментарий..."
+                              required></textarea>
+                </div>
+
+                <button class="button">
+                    Отправить комментарий
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    <div>
+
+        <section class="panel">
+
+            <h2>Информация</h2>
+
+            <div class="detail-row">
+                <span class="muted">Статус</span>
+
+                <span class="status-badge {{ ticket.status.value }}">
+                    {{ status_names[ticket.status.value] }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="muted">Приоритет</span>
+
+                <span class="priority-badge {{ ticket.priority }}">
+                    {{ priority_names[ticket.priority] }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="muted">Автор</span>
+                <strong>#{{ ticket.author_id }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span class="muted">Исполнитель</span>
+
+                <strong>
+                    {% if ticket.executor_id %}
+                        #{{ ticket.executor_id }}
+                    {% else %}
+                        Не назначен
+                    {% endif %}
+                </strong>
+            </div>
+
+        </section>
+
+        {% if can_change_status %}
+
+        <section class="panel">
+
+            <h2>Изменение статуса</h2>
+
+            <form method="post"
+                  action="{{ url_for('change_status', ticket_id=ticket.id) }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <div class="form-group">
+
+                    <select name="status">
+
+                        {% for key, name in status_names.items() %}
+
+                        <option value="{{ key }}"
+                            {% if ticket.status.value == key %}selected{% endif %}>
+                            {{ name }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <button class="button full">
+                    Обновить статус
+                </button>
+
+            </form>
+
+        </section>
+
+        {% endif %}
+
+        {% if current_user.role == "admin" %}
+
+        <section class="panel">
+
+            <h2>Назначение исполнителя</h2>
+
+            <form method="post"
+                  action="{{ url_for('assign_executor', ticket_id=ticket.id) }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <div class="form-group">
+
+                    <select name="executor_id" required>
+
+                        <option value="">Выберите исполнителя</option>
+
+                        {% for user in executors %}
+
+                        <option value="{{ user.id }}"
+                            {% if ticket.executor_id == user.id %}selected{% endif %}>
+                            {{ user.username }}
+                            — {{ role_names[user.role] }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <button class="button full">
+                    Назначить
+                </button>
+
+            </form>
+
+        </section>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

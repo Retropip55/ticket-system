@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Панель управления — Учёт заявок{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">Главная / Обзор</div>
+
+        <h1>Панель управления</h1>
+
+        <p class="muted">
+            Добро пожаловать, {{ current_user.username }}!
+        </p>
+    </div>
+
+    <a class="button" href="{{ url_for('create_ticket') }}">
+        + Новая заявка
+    </a>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">▤</div>
+        <div class="stat-label">Всего заявок</div>
+        <div class="stat-value">{{ summary.total }}</div>
+        <div class="muted">Доступные вам заявки</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">+</div>
+        <div class="stat-label">Новые заявки</div>
+        <div class="stat-value">
+            {{ summary.by_status.new }}
+        </div>
+        <div class="muted">Ожидают обработки</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">◷</div>
+        <div class="stat-label">В работе</div>
+        <div class="stat-value">
+            {{ summary.by_status.in_progress }}
+        </div>
+        <div class="muted">Активные заявки</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">✓</div>
+        <div class="stat-label">Выполнено</div>
+        <div class="stat-value">{{ summary.completed }}</div>
+        <div class="muted">
+            {{ summary.completion_rate }}% выполнения
+        </div>
+    </div>
+
+</div>
+
+<div class="dashboard-grid">
+
+    <section class="panel">
+
+        <h2>Статистика по статусам</h2>
+
+        <p class="muted">
+            Распределение заявок по этапам обработки
+        </p>
+
+        {% for status, count in summary.by_status.items() %}
+
+        <div class="chart-row">
+
+            <div class="chart-label">
+                <span>{{ status_names[status] }}</span>
+                <strong>{{ count }}</strong>
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-fill {{ status }}"
+                     style="width: {{ (count / summary.total * 100) if summary.total else 0 }}%">
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Эффективность</h2>
+
+        <p class="muted">Общий процент выполнения</p>
+
+        <div class="completion-ring"
+             style="--progress: {{ summary.completion_rate }}%">
+
+            <div class="completion-inner">
+                <strong>{{ summary.completion_rate }}%</strong>
+                <span>Выполнено</span>
+            </div>
+
+        </div>
+
+        <p class="muted text-center">
+            Выполнено {{ summary.completed }}
+            из {{ summary.total }} заявок
+        </p>
+
+    </section>
+
+</div>
+
+<section class="panel">
+
+    <div class="section-header">
+        <div>
+            <h2>Последние заявки</h2>
+            <p class="muted">Недавно созданные заявки</p>
+        </div>
+
+        <a href="{{ url_for('ticket_list') }}">
+            Все заявки →
+        </a>
+    </div>
+
+    {% if tickets %}
+
+    <div class="table-wrapper">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Номер</th>
+                    <th>Название</th>
+                    <th>Приоритет</th>
+                    <th>Статус</th>
+                    <th>Дата создания</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for ticket in tickets %}
+
+                <tr>
+                    <td>#{{ ticket.id }}</td>
+
+                    <td>
+                        <a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">
+                            {{ ticket.title }}
+                        </a>
+                    </td>
+
+                    <td>
+                        {{ priority_names[ticket.priority] }}
+                    </td>
+
+                    <td>
+                        <span class="status-badge {{ ticket.status.value }}">
+                            {{ status_names[ticket.status.value] }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ ticket.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <div class="empty-icon">▤</div>
+
+        <h3>Заявок пока нет</h3>
+
+        <p class="muted">
+            Создайте первую заявку для начала работы.
+        </p>
+
+        <a class="button" href="{{ url_for('create_ticket') }}">
+            Создать заявку
+        </a>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

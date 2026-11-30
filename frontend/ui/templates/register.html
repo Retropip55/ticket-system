@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — Учёт заявок{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+
+    <section class="auth-intro">
+        <div class="brand">
+            <div class="brand-icon">TS</div>
+            <strong>Учёт заявок</strong>
+        </div>
+
+        <h1>Присоединяйтесь к команде.</h1>
+
+        <p>
+            Создайте учётную запись для работы
+            с информационной системой.
+        </p>
+    </section>
+
+    <section class="auth-form">
+        <h1>Регистрация</h1>
+
+        <p class="muted">Создание новой учётной записи</p>
+
+        <form method="post">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <div class="form-group">
+                <label for="username">Имя пользователя</label>
+
+                <input id="username" name="username"
+                       minlength="3"
+                       placeholder="Не менее 3 символов"
+                       autocomplete="username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+
+                <input id="password" name="password"
+                       type="password" minlength="8"
+                       placeholder="Не менее 8 символов"
+                       autocomplete="new-password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmation">Повторите пароль</label>
+
+                <input id="confirmation" name="confirmation"
+                       type="password"
+                       placeholder="Подтверждение пароля"
+                       autocomplete="new-password" required>
+            </div>
+
+            <button class="button full">
+                Зарегистрироваться
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Уже есть аккаунт?
+            <a href="{{ url_for('login') }}">Войти</a>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
