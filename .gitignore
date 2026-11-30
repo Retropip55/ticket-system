@@ -37,4 +37,6 @@ node_modules/
 
 # Operating system files
 Thumbs.db
-.DS_Store
+.DS_Store 
+# Incorrect import prevention 
+/test.log
