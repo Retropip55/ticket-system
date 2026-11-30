@@ -136,3 +136,32 @@ HTTP-коды:
 - Пользователь получает только свои уведомления.
 - При отсутствии исполнителя возникает ValueError.
 - Уведомления хранятся в оперативной памяти.
+## Дополнение интерфейсов Requests
+
+### RequestService
+- RequestService(ticket_repository, user_repository, notifications)
+- create_request(title, description, author_id, priority) -> Ticket
+- get_request(ticket_id: int) -> Ticket
+- list_requests() -> list[Ticket]
+- change_status(ticket_id: int, status: Status) -> Ticket
+- assign_executor(ticket_id: int, executor_id: int) -> Ticket
+- add_comment(ticket_id: int, text: str) -> Ticket
+- filter_by_status(status: Status) -> list[Ticket]
+- get_user_requests(user_id: int) -> list[Ticket]
+
+### Правила обработки заявок
+- Автор заявки должен существовать в системе.
+- Идентификатор заявки формируется автоматически.
+- Исполнитель должен иметь роль specialist или admin.
+- При изменении статуса уведомляется автор заявки.
+- При назначении исполнителя формируется уведомление.
+- Пустые комментарии запрещены.
+- Отсутствие объекта вызывает LookupError.
+- Некорректные данные вызывают ValueError.
+- Недопустимая роль исполнителя вызывает PermissionError.
+
+### Зависимости модуля
+- Core — модели и валидация данных.
+- DataAccess — хранение пользователей и заявок.
+- Notifications — формирование уведомлений.
+
