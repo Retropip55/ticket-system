@@ -7,12 +7,13 @@ from flask import (
     redirect, url_for, session, flash, abort
 )
 
-from backend.core.models import Status, Priority, Role
-from backend.data_access.repositories import (
-    UserRepository, TicketRepository
+from backend.core.models import Status, Priority, Role, User
+from werkzeug.security import generate_password_hash
+from backend.data_access.sqlite_repositories import (
+    SQLiteUserRepository, SQLiteTicketRepository
 )
 from backend.auth.service import AuthService
-from backend.notifications.service import NotificationService
+from backend.notifications.sqlite_service import SQLiteNotificationService
 from backend.requests.service import RequestService
 from backend.reports.service import ReportService
 
@@ -30,17 +31,23 @@ def create_app():
         SESSION_COOKIE_SAMESITE="Lax"
     )
 
-    users = UserRepository()
-    tickets = TicketRepository()
-    notifications = NotificationService()
+    users = SQLiteUserRepository()
+    tickets = SQLiteTicketRepository()
+    notifications = SQLiteNotificationService()
     requests = RequestService(tickets, users, notifications)
     reports = ReportService(tickets)
 
     admin_password = os.environ.get("TICKET_ADMIN_PASSWORD")
 
-    if admin_password:
-        admin = AuthService(users).register("admin", admin_password)
-        admin.role = Role.ADMIN.value
+    if admin_password and users.get_user("admin") is None:
+        if len(admin_password) < 8:
+            raise ValueError("Admin password must contain at least 8 characters")
+        users.add_user(User(
+            id=users.next_id(),
+            username="admin",
+            password_hash=generate_password_hash(admin_password),
+            role=Role.ADMIN.value
+        ))
 
     status_names = {
         "new": "Новая",
@@ -193,10 +200,11 @@ def create_app():
                 if password != confirmation:
                     raise ValueError("Passwords do not match")
 
-                AuthService(users).register(
-                    request.form.get("username", ""),
-                    password
-                )
+                username = request.form.get("username", "").strip()
+                if username.casefold() == "admin":
+                    raise ValueError("Reserved username")
+
+                AuthService(users).register(username, password)
 
                 flash("Регистрация выполнена", "success")
                 return redirect(url_for("login"))
@@ -415,6 +423,7 @@ def create_app():
             flash("Нельзя изменить собственную роль", "error")
         else:
             user.role = role
+            users.update_user(user)
             flash("Роль пользователя обновлена", "success")
 
         return redirect(url_for("user_list"))
