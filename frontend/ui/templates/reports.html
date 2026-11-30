@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Отчётность — Учёт заявок{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <div class="breadcrumb">Главная / Отчётность</div>
+        <h1>Аналитика и отчётность</h1>
+        <p class="muted">
+            Статистика работы информационной системы
+        </p>
+    </div>
+
+    <button class="button secondary"
+            onclick="window.print()">
+        Печать отчёта
+    </button>
+
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">▤</div>
+        <div class="stat-label">Всего заявок</div>
+        <div class="stat-value">{{ summary.total }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">◷</div>
+        <div class="stat-label">В работе</div>
+        <div class="stat-value">
+            {{ summary.by_status.in_progress }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">✓</div>
+        <div class="stat-label">Выполнено</div>
+        <div class="stat-value">{{ summary.completed }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">%</div>
+        <div class="stat-label">Эффективность</div>
+        <div class="stat-value">
+            {{ summary.completion_rate }}%
+        </div>
+    </div>
+
+</div>
+
+<div class="dashboard-grid">
+
+    <section class="panel">
+
+        <h2>Распределение по статусам</h2>
+
+        {% for status, count in summary.by_status.items() %}
+
+        <div class="chart-row">
+
+            <div class="chart-label">
+                <span>{{ status_names[status] }}</span>
+                <strong>{{ count }}</strong>
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-fill {{ status }}"
+                     style="width: {{ (count / summary.total * 100) if summary.total else 0 }}%">
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Распределение по приоритетам</h2>
+
+        {% for priority, count in summary.by_priority.items() %}
+
+        <div class="chart-row">
+
+            <div class="chart-label">
+                <span>{{ priority_names[priority] }}</span>
+                <strong>{{ count }}</strong>
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-fill priority-{{ priority }}"
+                     style="width: {{ (count / summary.total * 100) if summary.total else 0 }}%">
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+<section class="panel">
+
+    <h2>Эффективность исполнителей</h2>
+
+    {% if executors %}
+
+    <div class="table-wrapper">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Исполнитель</th>
+                    <th>Назначено заявок</th>
+                    <th>Выполнено</th>
+                    <th>Эффективность</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for executor_id, data in executors.items() %}
+
+                <tr>
+                    <td>Пользователь #{{ executor_id }}</td>
+                    <td>{{ data.total }}</td>
+                    <td>{{ data.completed }}</td>
+
+                    <td>
+                        {{ (data.completed / data.total * 100)|round(1) if data.total else 0 }}%
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>Недостаточно данных</h3>
+        <p class="muted">
+            Назначьте исполнителей для формирования статистики.
+        </p>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

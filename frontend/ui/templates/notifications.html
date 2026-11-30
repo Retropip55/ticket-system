@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Уведомления — Учёт заявок{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">Главная / Уведомления</div>
+        <h1>Уведомления</h1>
+        <p class="muted">
+            Следите за изменениями ваших заявок
+        </p>
+    </div>
+
+    {% if unread_count %}
+    <form method="post"
+          action="{{ url_for('mark_notifications_read') }}">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <button class="button secondary">
+            Отметить все прочитанными
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">▤</div>
+        <div class="stat-label">Всего уведомлений</div>
+        <div class="stat-value">{{ notifications|length }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">!</div>
+        <div class="stat-label">Непрочитанные</div>
+        <div class="stat-value">{{ unread_count }}</div>
+    </div>
+
+</div>
+
+<section class="panel">
+
+    <h2>История уведомлений</h2>
+
+    {% for notification in notifications|reverse %}
+
+    <div class="notification-item
+        {% if not notification.is_read %}unread{% endif %}">
+
+        <div class="notification-icon">!</div>
+
+        <div class="notification-body">
+
+            <strong>Заявка №{{ notification.ticket_id }}</strong>
+
+            <p>{{ notification.message }}</p>
+
+            <small class="muted">
+                {{ notification.created_at.strftime('%d.%m.%Y %H:%M') }}
+            </small>
+
+        </div>
+
+        {% if not notification.is_read %}
+            <span class="unread-dot"></span>
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <div class="empty-icon">✓</div>
+
+        <h3>Уведомлений пока нет</h3>
+
+        <p class="muted">
+            Здесь будут отображаться изменения статусов
+            и назначения исполнителей.
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

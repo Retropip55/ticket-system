@@ -40,3 +40,11 @@ Thumbs.db
 .DS_Store 
 # Incorrect import prevention 
 /test.log
+# Local database
+/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
