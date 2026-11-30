@@ -87,3 +87,29 @@ HTTP-коды:
 
 Подключение PostgreSQL планируется при дальнейшем
 развитии проекта.
+## Дополнение интерфейсов Auth
+
+### AuthService
+- AuthService(repository: UserRepository)
+- register(username: str, password: str) -> User
+- login(username: str, password: str) -> User
+- logout() -> None
+- get_current_user() -> User | None
+- check_permission(user: User, role: str) -> bool
+
+### Правила регистрации и авторизации
+- Минимальная длина имени пользователя: 3 символа.
+- Минимальная длина пароля: 8 символов.
+- Пароли хранятся в виде хешей Werkzeug.
+- Повторная регистрация запрещена.
+- При регистрации назначается роль user.
+- Некорректные данные вызывают ValueError.
+- Неверные данные авторизации вызывают PermissionError.
+
+### Иерархия ролей
+- user — обычный пользователь.
+- specialist — специалист.
+- admin — администратор.
+
+При интеграции с Flask будут использоваться
+индивидуальные пользовательские сессии.
