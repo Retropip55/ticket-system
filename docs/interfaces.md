@@ -113,3 +113,26 @@ HTTP-коды:
 
 При интеграции с Flask будут использоваться
 индивидуальные пользовательские сессии.
+## Дополнение интерфейсов Notifications
+
+### Notification
+- ticket_id: int
+- recipient_id: int
+- message: str
+- created_at: datetime
+- is_read: bool
+
+### NotificationService
+- send_status_notice(ticket: Ticket) -> None
+- send_assignment_notice(ticket: Ticket) -> None
+- list_notifications(user_id: int) -> list[Notification]
+- count_unread(user_id: int) -> int
+- mark_all_as_read(user_id: int) -> None
+
+### Правила формирования уведомлений
+- При изменении статуса уведомляется автор заявки.
+- При назначении исполнителя уведомляется исполнитель.
+- Новые уведомления имеют статус непрочитанных.
+- Пользователь получает только свои уведомления.
+- При отсутствии исполнителя возникает ValueError.
+- Уведомления хранятся в оперативной памяти.
